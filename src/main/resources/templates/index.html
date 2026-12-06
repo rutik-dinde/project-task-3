@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCart | Online Shopping</title>
+
+<link rel="stylesheet" th:href="@{/style.css}"></head>
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+    <div class="nav-container">
+        <a th:href="@{/}" class="logo">Smart<span>Cart</span></a>
+
+        <nav class="nav-menu">
+            <a th:href="@{/}">Home</a>
+            <a href="#categories">Categories</a>
+            <a href="#products">Products</a>
+            <a href="#about">About</a>
+        </nav>
+
+        <div class="nav-actions">
+            <a th:href="@{/cart}" class="cart-link">🛒 Cart</a>
+
+            <div th:if="${session.loggedInUser == null}">
+                <a th:href="@{/login}" class="login-btn">Login</a>
+                <a th:href="@{/register}" class="register-btn">Register</a>
+            </div>
+
+            <div th:if="${session.loggedInUser != null}" class="user-actions">
+                <span class="welcome-user">
+                    Hello, <span th:text="${session.userName}">User</span>
+                </span>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-container">
+        <div class="hero-content">
+            <p class="hero-tag">WELCOME TO SMARTCART</p>
+            <h1>Discover the Best Products for Your Lifestyle</h1>
+            <p>
+                Shop electronics, fashion, accessories and more.
+                Enjoy a simple and secure online shopping experience.
+            </p>
+            <a href="#products" class="shop-btn">Shop Now →</a>
+        </div>
+
+        <div class="hero-image">
+            <img
+                src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=900"
+                alt="Online shopping">
+        </div>
+    </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section" id="categories">
+    <div class="container">
+        <div class="section-heading">
+            <p>EXPLORE OUR STORE</p>
+            <h2>Shop By Category</h2>
+        </div>
+
+        <div class="category-grid">
+            <a href="#products" class="category-card">
+                <div class="category-icon">📱</div>
+                <h3>Electronics</h3>
+                <p>Explore gadgets</p>
+            </a>
+
+            <a href="#products" class="category-card">
+                <div class="category-icon">👕</div>
+                <h3>Fashion</h3>
+                <p>Latest trends</p>
+            </a>
+
+            <a href="#products" class="category-card">
+                <div class="category-icon">⌚</div>
+                <h3>Accessories</h3>
+                <p>Everyday essentials</p>
+            </a>
+
+            <a href="#products" class="category-card">
+                <div class="category-icon">🏠</div>
+                <h3>Home & Living</h3>
+                <p>Make life better</p>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="section products" id="products">
+    <div class="container">
+        <div class="section-heading">
+            <p>OUR COLLECTION</p>
+            <h2>Featured Products</h2>
+            <span>Find your favourite products at great prices.</span>
+        </div>
+
+        <div class="product-grid"
+             th:if="${products != null and !#lists.isEmpty(products)}">
+
+            <div class="product-card" th:each="product : ${products}">
+                <div class="product-image">
+                    <img th:if="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}"
+                         th:src="${product.imageUrl}"
+                         th:alt="${product.name}">
+
+                    <div th:unless="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)}"
+                         class="image-placeholder">
+                        🛍️
+                    </div>
+                </div>
+
+                <div class="product-details">
+                    <p class="product-category"
+                       th:text="${product.category}">Category</p>
+
+                    <h3 th:text="${product.name}">Product Name</h3>
+
+                    <p class="product-price">
+                        ₹<span th:text="${product.price}">0</span>
+                    </p>
+
+                    <p class="stock"
+                       th:if="${product.stock != null and product.stock > 0}">
+                        In Stock
+                    </p>
+
+                    <p class="out-stock"
+                       th:if="${product.stock == null or product.stock <= 0}">
+                        Out of Stock
+                    </p>
+
+                    <form th:action="@{/cart/add}" method="post"
+                          th:if="${product.stock != null and product.stock > 0}">
+                        <input type="hidden" name="productId"
+                               th:value="${product.id}">
+                        <button type="submit" class="cart-btn">
+                            Add to Cart
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="no-products"
+             th:if="${products == null or #lists.isEmpty(products)}">
+            <h3>No Products Available</h3>
+            <p>Products will appear here once they are added to the store.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section about" id="about">
+    <div class="container">
+        <div class="section-heading">
+            <p>WHY SMARTCART?</p>
+            <h2>Shopping Made Simple</h2>
+        </div>
+
+        <div class="about-grid">
+            <div class="about-card">
+                <div>🚚</div>
+                <h3>Fast Delivery</h3>
+                <p>Get your favourite products delivered to your doorstep.</p>
+            </div>
+
+            <div class="about-card">
+                <div>🔒</div>
+                <h3>Secure Shopping</h3>
+                <p>Enjoy a safe and reliable shopping experience.</p>
+            </div>
+
+            <div class="about-card">
+                <div>💳</div>
+                <h3>Easy Payments</h3>
+                <p>Simple and convenient payment experience.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="container footer-content">
+        <div>
+            <a th:href="@{/}" class="footer-logo">Smart<span>Cart</span></a>
+            <p>Your destination for smart online shopping.</p>
+        </div>
+
+        <div class="footer-links">
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/login}">Login</a>
+            <a th:href="@{/register}">Register</a>
+            <a th:href="@{/cart}">Cart</a>
+        </div>
+    </div>
+
+    <div class="copyright">
+        © 2026 SmartCart. All Rights Reserved.
+    </div>
+</footer>
+
+</body>
+</html>
